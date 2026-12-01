@@ -59,6 +59,7 @@ describe('click to foundation', () => {
       cancelInteraction: () => void;
     };
     build.mockRestore();
+    ticker.add.mockClear();
     game.mainLayer = new Container();
     game.dragLayer = new Container();
     game.tableauViews = Array.from({ length: 7 }, () => []);

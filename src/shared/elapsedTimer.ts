@@ -17,13 +17,15 @@ export function formatElapsedTime(milliseconds: number): string {
 export class ElapsedTimer {
   private startedAt: number;
   private stoppedAt: number | null = null;
+  private readonly now: () => number;
 
   /**
    * Starts a timer using the supplied clock.
    *
    * @param now - Clock returning milliseconds; defaults to wall-clock time.
    */
-  constructor(private readonly now: () => number = Date.now) {
+  constructor(now: () => number = Date.now) {
+    this.now = now;
     this.startedAt = now();
   }
 

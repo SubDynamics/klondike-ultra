@@ -65,6 +65,10 @@ export function selectItems(items: Item[]): Item[] {
 ## How to Play
 
 At startup a game-selection menu lets you choose **Klondike** or **Spider**.
+Both games show elapsed real time in the HUD. The clock starts with each deal,
+continues while the tab is in the background or settings are open, and freezes
+on a win; the final time is shown in the win screen. New Game and Play Again
+start a fresh clock.
 
 ### Klondike
 
@@ -93,6 +97,8 @@ At startup a game-selection menu lets you choose **Klondike** or **Spider**.
 | `src/shared/cardSprites.ts` | Shared PixiJS card-rendering utilities: `CardDims`, `makeCardBack`, `makeCardFace`, `makeEmptySlot`, `CardView` |
 | `src/shared/buttons.ts`     | Shared themed, scaled top-bar button creation                                          |
 | `src/shared/easing.ts`      | Reusable quadratic and sine easing curves for animations                              |
+| `src/shared/elapsedTimer.ts` | Reusable elapsed-time tracking and MM:SS formatting                                   |
+| `src/shared/timerHUD.ts`    | Ticker-driven timer label lifecycle shared by game renderers                           |
 | `src/types/themeTypes.ts`   | `ColorTheme` interface shared by all game renderers                                    |
 | `src/themes/`               | Theme objects implementing `ColorTheme`                                                |
 

@@ -12,6 +12,7 @@ import type { ColorTheme } from './types/themeTypes';
 import { defaultTheme } from './themes/defaultTheme';
 import { makeButton } from './shared/buttons';
 import { easingValue } from './shared/easing';
+import { TimerHUD } from './shared/timerHUD';
 import {
   type GameState,
   createGameState,
@@ -122,6 +123,8 @@ export class KlondikeGame {
   private foundationViews: Container[] = [];
   private mainLayer!: Container;
   private dragLayer!: Container;
+  private timerHUD: TimerHUD;
+  private winOverlay: Container | null = null;
 
   /**
    * Creates and starts the game.
@@ -138,6 +141,8 @@ export class KlondikeGame {
       Math.max(this.themes.length - 1, 0)
     );
     this.state = createGameState();
+    this.timerHUD = new TimerHUD(this.app.ticker);
+    this.app.stage.once('destroyed', () => this.timerHUD.destroy());
     this.build();
   }
 
@@ -236,6 +241,7 @@ export class KlondikeGame {
   private build(): void {
     this.cancelInteraction();
     this.app.stage.removeChildren();
+    this.winOverlay = null;
 
     // Background
     const bg = new Graphics();
@@ -254,6 +260,7 @@ export class KlondikeGame {
     this.buildFoundationSlots();
     this.buildTableauSlots();
     this.renderAll();
+    if (this.timerHUD.timer.stopped) this.showWinScreen();
   }
 
   /** Adds a "New Game" button to the top-right area of the scene. */
@@ -416,6 +423,7 @@ export class KlondikeGame {
   /** Resets to a freshly shuffled game and rebuilds the scene. */
   private newGame(): void {
     this.state = createGameState();
+    this.timerHUD.reset();
     this.drag = null;
     this.build();
   }
@@ -458,6 +466,21 @@ export class KlondikeGame {
     this.buildNewGameButton();
     this.buildThemeButton();
     this.buildSettingsButton();
+    const timerFontSize = Math.max(12, Math.round(14 * this.scale));
+    const timerText = new Text({
+      text: '',
+      style: new TextStyle({
+        fontSize: timerFontSize,
+        fill: this.theme.lightTextColor,
+        fontWeight: 'bold'
+      })
+    });
+    timerText.position.set(
+      Math.round(20 * this.scale),
+      Math.max(0, Math.round((this.topY - timerFontSize) / TWO))
+    );
+    this.timerHUD.bind(timerText);
+    this.mainLayer.addChild(timerText);
     this.renderStock();
     this.renderWaste();
     this.renderFoundations();
@@ -605,6 +628,7 @@ export class KlondikeGame {
         : drag.fromRow === this.state.tableau[drag.fromCol].length - 1 &&
           moveTableauToFoundation(this.state, drag.fromCol);
     if (!moved) return false;
+    if (isWon(this.state)) this.timerHUD.stop();
 
     const fi = foundationIndexForSuit(card.suit);
     this.renderAll();
@@ -960,6 +984,7 @@ export class KlondikeGame {
   /** Checks whether all four foundations are complete and shows the win screen if so. */
   private checkWin(): void {
     if (isWon(this.state)) {
+      this.timerHUD.stop();
       this.showWinScreen();
     }
   }
@@ -969,18 +994,22 @@ export class KlondikeGame {
    * a congratulatory panel, and a "Play Again" button that starts a new game.
    */
   private showWinScreen(): void {
+    if (this.winOverlay) return;
     const overlay = new Container();
+    this.winOverlay = overlay;
+    const s = Math.min(this.scale, this.H / 200);
 
     const bg = new Graphics();
     bg.rect(0, 0, this.W, this.H).fill({
       color: this.theme.winScreenBGColor,
       alpha: 0.65
     });
+    bg.eventMode = 'static';
     overlay.addChild(bg);
 
     const panel = new Graphics();
     panel
-      .roundRect(this.W * HALF - 150, this.H * HALF - 80, 300, 160, 16)
+      .roundRect(this.W * HALF - 150 * s, this.H * HALF - 80 * s, 300 * s, 160 * s, 16 * s)
       .fill({ color: this.theme.winScreenPanelFill })
       .stroke({ color: this.theme.winScreenPanelStroke, width: 3 });
     overlay.addChild(panel);
@@ -988,35 +1017,47 @@ export class KlondikeGame {
     const title = new Text({
       text: '🎉 You Win! 🎉',
       style: new TextStyle({
-        fontSize: 32,
+        fontSize: 32 * s,
         fill: this.theme.lightTextColor,
         fontWeight: 'bold'
       })
     });
     title.anchor.set(HALF);
     title.x = this.W * HALF;
-    title.y = this.H * HALF - 30;
+    title.y = this.H * HALF - 42 * s;
     overlay.addChild(title);
+
+    const time = new Text({
+      text: `Time: ${this.timerHUD.timer.formatted}`,
+      style: new TextStyle({
+        fontSize: 18 * s,
+        fill: this.theme.lightTextColor,
+        fontWeight: 'bold'
+      })
+    });
+    time.anchor.set(HALF);
+    time.position.set(this.W * HALF, this.H * HALF - 5 * s);
+    overlay.addChild(time);
 
     const btn = new Container();
     const btnBg = new Graphics();
     btnBg
-      .roundRect(0, 0, 160, 40, 8)
+      .roundRect(0, 0, 160 * s, 40 * s, 8 * s)
       .fill({ color: this.theme.winScreenButtonColor });
     const btnLabel = new Text({
       text: 'Play Again',
       style: new TextStyle({
-        fontSize: 18,
+        fontSize: 18 * s,
         fill: this.theme.lightTextColor,
         fontWeight: 'bold'
       })
     });
     btnLabel.anchor.set(HALF);
-    btnLabel.x = 80;
-    btnLabel.y = 20;
+    btnLabel.x = 80 * s;
+    btnLabel.y = 20 * s;
     btn.addChild(btnBg, btnLabel);
-    btn.x = this.W * HALF - 80;
-    btn.y = this.H * HALF + 20;
+    btn.x = this.W * HALF - 80 * s;
+    btn.y = this.H * HALF + 25 * s;
     btn.eventMode = 'static';
     btn.cursor = 'pointer';
     btn.on('pointerdown', () => this.newGame());

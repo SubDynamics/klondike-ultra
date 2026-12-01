@@ -31,6 +31,7 @@ import { Card } from './Card';
 import type { ColorTheme } from './types/themeTypes';
 import { defaultTheme } from './themes/defaultTheme';
 import { makeButton } from './shared/buttons';
+import { TimerHUD } from './shared/timerHUD';
 import {
   type SpiderState,
   type SpiderSuitMode,
@@ -118,6 +119,8 @@ export class SpiderGame {
   private drag: DragInfo | null = null;
   private mainLayer!: Container;
   private dragLayer!: Container;
+  private timerHUD: TimerHUD;
+  private winOverlay: Container | null = null;
 
   /**
    * Creates and starts the Spider game.
@@ -141,6 +144,8 @@ export class SpiderGame {
       Math.max(this.themes.length - 1, 0)
     );
     this.state = createSpiderState(suitMode);
+    this.timerHUD = new TimerHUD(this.app.ticker);
+    this.app.stage.once('destroyed', () => this.timerHUD.destroy());
     this.build();
   }
 
@@ -226,6 +231,7 @@ export class SpiderGame {
    */
   private build(): void {
     this.app.stage.removeChildren();
+    this.winOverlay = null;
 
     const bg = new Graphics();
     bg.rect(0, 0, this.W, this.H).fill({ color: this.theme.feltGreenBg });
@@ -237,6 +243,7 @@ export class SpiderGame {
 
     this.tableauViews = Array.from({ length: SPIDER_TABLEAU_COUNT }, () => []);
     this.renderAll();
+    if (this.timerHUD.timer.stopped) this.showWinScreen();
   }
 
   /**
@@ -289,6 +296,7 @@ export class SpiderGame {
   /** Resets to a freshly shuffled Spider game and rebuilds the scene. */
   private newGame(): void {
     this.state = createSpiderState(this.suitMode);
+    this.timerHUD.reset();
     this.drag = null;
     this.build();
   }
@@ -330,6 +338,18 @@ export class SpiderGame {
     dealText.x = Math.round(330 * s);
     dealText.y = Math.round(16 * s);
     this.mainLayer.addChild(dealText);
+
+    const timerText = new Text({
+      text: '',
+      style: new TextStyle({
+        fontSize: Math.max(12, Math.round(14 * s)),
+        fill: this.theme.lightTextColor,
+        fontWeight: 'bold'
+      })
+    });
+    timerText.position.set(Math.round(10 * s), Math.round(48 * s));
+    this.timerHUD.bind(timerText);
+    this.mainLayer.addChild(timerText);
   }
 
   // ── Stock ─────────────────────────────────────────────────────────────────
@@ -632,6 +652,7 @@ export class SpiderGame {
   /** Checks whether all 8 sequences are complete and shows the win screen if so. */
   private checkWin(): void {
     if (isSpiderWon(this.state)) {
+      this.timerHUD.stop();
       this.showWinScreen();
     }
   }
@@ -641,18 +662,22 @@ export class SpiderGame {
    * a congratulatory panel, and a "Play Again" button that starts a new game.
    */
   private showWinScreen(): void {
+    if (this.winOverlay) return;
     const overlay = new Container();
+    this.winOverlay = overlay;
+    const s = Math.min(this.scale, this.H / 200);
 
     const bg = new Graphics();
     bg.rect(0, 0, this.W, this.H).fill({
       color: this.theme.winScreenBGColor,
       alpha: 0.65
     });
+    bg.eventMode = 'static';
     overlay.addChild(bg);
 
     const panel = new Graphics();
     panel
-      .roundRect(this.W / 2 - 150, this.H / 2 - 80, 300, 160, 16)
+      .roundRect(this.W / 2 - 150 * s, this.H / 2 - 80 * s, 300 * s, 160 * s, 16 * s)
       .fill({ color: this.theme.winScreenPanelFill })
       .stroke({ color: this.theme.winScreenPanelStroke, width: 3 });
     overlay.addChild(panel);
@@ -660,35 +685,47 @@ export class SpiderGame {
     const title = new Text({
       text: '🎉 You Win! 🎉',
       style: new TextStyle({
-        fontSize: 32,
+        fontSize: 32 * s,
         fill: this.theme.lightTextColor,
         fontWeight: 'bold'
       })
     });
     title.anchor.set(0.5);
     title.x = this.W / 2;
-    title.y = this.H / 2 - 30;
+    title.y = this.H / 2 - 42 * s;
     overlay.addChild(title);
+
+    const time = new Text({
+      text: `Time: ${this.timerHUD.timer.formatted}`,
+      style: new TextStyle({
+        fontSize: 18 * s,
+        fill: this.theme.lightTextColor,
+        fontWeight: 'bold'
+      })
+    });
+    time.anchor.set(0.5);
+    time.position.set(this.W / 2, this.H / 2 - 5 * s);
+    overlay.addChild(time);
 
     const btn = new Container();
     const btnBg = new Graphics();
     btnBg
-      .roundRect(0, 0, 160, 40, 8)
+      .roundRect(0, 0, 160 * s, 40 * s, 8 * s)
       .fill({ color: this.theme.winScreenButtonColor });
     const btnLabel = new Text({
       text: 'Play Again',
       style: new TextStyle({
-        fontSize: 18,
+        fontSize: 18 * s,
         fill: this.theme.lightTextColor,
         fontWeight: 'bold'
       })
     });
     btnLabel.anchor.set(0.5);
-    btnLabel.x = 80;
-    btnLabel.y = 20;
+    btnLabel.x = 80 * s;
+    btnLabel.y = 20 * s;
     btn.addChild(btnBg, btnLabel);
-    btn.x = this.W / 2 - 80;
-    btn.y = this.H / 2 + 20;
+    btn.x = this.W / 2 - 80 * s;
+    btn.y = this.H / 2 + 25 * s;
     btn.eventMode = 'static';
     btn.cursor = 'pointer';
     btn.on('pointerdown', () => this.newGame());
