@@ -63,7 +63,7 @@ export class TimerHUD {
   private unlisten(): void {
     if (!this.listening) return;
     this.listening = false;
-    this.ticker.remove(this.update);
+    if (this.ticker.count > 0) this.ticker.remove(this.update);
     if (typeof document !== 'undefined') {
       document.removeEventListener('visibilitychange', this.update);
     }

@@ -47,14 +47,29 @@ describe.each(['Klondike', 'Spider'] as const)('%s timer integration', (kind) =>
     const documentEvents = new EventTarget();
     vi.stubGlobal('document', documentEvents);
     const callbacks = new Set<() => void>();
+    let tickerDestroyed = false;
     const ticker = {
+      get count() {
+        return tickerDestroyed ? 0 : callbacks.size;
+      },
       add: vi.fn((callback: () => void) => callbacks.add(callback)),
-      remove: vi.fn((callback: () => void) => callbacks.delete(callback))
+      remove: vi.fn((callback: () => void) => {
+        if (tickerDestroyed) throw new Error('Ticker has been destroyed');
+        callbacks.delete(callback);
+      }),
+      destroy: () => {
+        tickerDestroyed = true;
+        callbacks.clear();
+      }
     };
     const stage = new Container();
     const app = {
       stage,
       ticker,
+      destroy: () => {
+        ticker.destroy();
+        stage.destroy();
+      },
       canvas: new EventTarget(),
       screen: { width: 750, height: 900 }
     };
@@ -127,7 +142,12 @@ describe.each(['Klondike', 'Spider'] as const)('%s timer integration', (kind) =>
     game.newGame();
     expect(game.timerHUD.timer.formatted).toBe('00:00');
     expect(callbacks.size).toBe(1);
-    stage.destroy();
+    const removeVisibilityListener = vi.spyOn(documentEvents, 'removeEventListener');
+    expect(() => app.destroy()).not.toThrow();
     expect(callbacks.size).toBe(0);
+    expect(removeVisibilityListener).toHaveBeenCalledWith(
+      'visibilitychange',
+      expect.any(Function)
+    );
   });
 });
