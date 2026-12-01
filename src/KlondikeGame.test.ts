@@ -1,3 +1,5 @@
+/* eslint-disable @typescript-eslint/explicit-function-return-type, no-magic-numbers */
+
 import { Container } from 'pixi.js';
 import { describe, expect, it, vi } from 'vitest';
 import { Card, SUITS } from './Card';
@@ -10,7 +12,8 @@ import {
 import { defaultTheme } from './themes/defaultTheme';
 
 vi.mock('./shared/cardSprites', async (importOriginal) => {
-  const original = await importOriginal<typeof import('./shared/cardSprites')>();
+  const original =
+    await importOriginal<typeof import('./shared/cardSprites')>();
   return {
     ...original,
     makeCardFace: () => new Container(),
@@ -29,7 +32,9 @@ describe('click to foundation', () => {
   function setup() {
     const stage = new Container();
     const ticker = { add: vi.fn(), remove: vi.fn() };
-    const prototype = KlondikeGame.prototype as unknown as { build: () => void };
+    const prototype = KlondikeGame.prototype as unknown as {
+      build: () => void;
+    };
     const build = vi.spyOn(prototype, 'build').mockImplementation(() => {});
     const canvas = new EventTarget();
     const app = { stage, ticker, canvas, screen: { width: 750, height: 800 } };
@@ -42,7 +47,12 @@ describe('click to foundation', () => {
       renderAll: () => void;
       checkWin: () => void;
       startDragWaste: (event: unknown, view: Container) => void;
-      startDragTableau: (event: unknown, col: number, row: number, view: Container) => void;
+      startDragTableau: (
+        event: unknown,
+        col: number,
+        row: number,
+        view: Container
+      ) => void;
       onDragMove: (event: unknown) => void;
       onDragEnd: (event: unknown) => void;
       onResize: () => void;
@@ -66,8 +76,12 @@ describe('click to foundation', () => {
     game.state.tableau = Array.from({ length: 7 }, () => []);
     game.state.foundations = Array.from({ length: 4 }, () => []);
     game.state.waste = [];
-    const event = (x: number, y: number, type = 'pointerup', pointerId = 1) =>
-      ({ global: { x, y }, type, pointerId });
+    const event = (
+      x: number,
+      y: number,
+      type = 'pointerup',
+      pointerId = 1
+    ) => ({ global: { x, y }, type, pointerId });
     return { game, ticker, event, canvas };
   }
 
@@ -151,31 +165,36 @@ describe('click to foundation', () => {
     expect(ticker.add).not.toHaveBeenCalled();
   });
 
-  it.each(SUITS)('keeps %s in its designated foundation for subsequent clicks', (suit) => {
-    const { game, event } = setup();
-    const fi = SUITS.indexOf(suit);
-    const ace = new Card(suit, 1, true);
-    const two = new Card(suit, 2, true);
-    game.state.waste = [two, ace];
-    game.state.wasteVisibleCount = 1;
-    const view = new Container();
-    view.position.set(130, 40);
-    game.mainLayer.addChild(view);
+  it.each(SUITS)(
+    'keeps %s in its designated foundation for subsequent clicks',
+    (suit) => {
+      const { game, event } = setup();
+      const fi = SUITS.indexOf(suit);
+      const ace = new Card(suit, 1, true);
+      const two = new Card(suit, 2, true);
+      game.state.waste = [two, ace];
+      game.state.wasteVisibleCount = 1;
+      const view = new Container();
+      view.position.set(130, 40);
+      game.mainLayer.addChild(view);
 
-    game.startDragWaste(event(140, 50, 'pointerdown'), view);
-    game.onDragEnd(event(340 + ((fi + 1) % SUITS.length) * 100, 50));
-    expect(game.state.waste).toEqual([two, ace]);
-    expect(game.state.foundations.every((pile) => pile.length === 0)).toBe(true);
+      game.startDragWaste(event(140, 50, 'pointerdown'), view);
+      game.onDragEnd(event(340 + ((fi + 1) % SUITS.length) * 100, 50));
+      expect(game.state.waste).toEqual([two, ace]);
+      expect(game.state.foundations.every((pile) => pile.length === 0)).toBe(
+        true
+      );
 
-    game.startDragWaste(event(140, 50, 'pointerdown'), view);
-    game.onDragEnd(event(340 + fi * 100, 50));
-    expect(game.state.foundations[fi]).toEqual([ace]);
+      game.startDragWaste(event(140, 50, 'pointerdown'), view);
+      game.onDragEnd(event(340 + fi * 100, 50));
+      expect(game.state.foundations[fi]).toEqual([ace]);
 
-    game.startDragWaste(event(140, 50, 'pointerdown'), view);
-    game.onDragEnd(event(140, 50));
-    expect(game.state.foundations[fi]).toEqual([ace, two]);
-    expect(game.state.waste).toEqual([]);
-  });
+      game.startDragWaste(event(140, 50, 'pointerdown'), view);
+      game.onDragEnd(event(140, 50));
+      expect(game.state.foundations[fi]).toEqual([ace, two]);
+      expect(game.state.waste).toEqual([]);
+    }
+  );
 
   it('cancels the animation when the board is redrawn', () => {
     const { game, event, ticker } = setup();
@@ -246,7 +265,9 @@ describe('waste fan rendering', () => {
       })[];
       expect(views.map((view) => view.card)).toEqual(expected);
       expect(views.map((view) => view.eventMode)).toEqual(
-        expected.map((_, i) => (i === expected.length - 1 ? 'static' : undefined))
+        expected.map((_, i) =>
+          i === expected.length - 1 ? 'static' : undefined
+        )
       );
       if (step < fans.length - 1) removeTopWasteCard(state);
     });

@@ -12,31 +12,24 @@
 export type Suit = 'spades' | 'hearts' | 'diamonds' | 'clubs';
 
 /**
- * Card ranks 1 (Ace) through 13 (King).
- * 11 = Jack, 12 = Queen, 13 = King.
- */
-export type Rank = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13;
-
-/**
  * Ordered array of all four suits.
  * The order matches the foundation-slot order used in Klondike
  * (spades → hearts → diamonds → clubs).
  */
 export const SUITS: Suit[] = ['spades', 'hearts', 'diamonds', 'clubs'];
 
+/* eslint-disable no-magic-numbers */
+// Numbers are not 'magic' because of explicit definition of card ranks (1–13).
+/**
+ * Card ranks 1 (Ace) through 13 (King).
+ * 11 = Jack, 12 = Queen, 13 = King.
+ */
+export type Rank = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13;
+
 /**
  * Ordered array of all thirteen ranks, from Ace (1) to King (13).
  */
 export const RANKS: Rank[] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13];
-
-/**
- * Returns `true` when `suit` is a red suit (hearts or diamonds).
- *
- * @param suit - The suit to test.
- */
-export function isRedSuit(suit: Suit): boolean {
-  return suit === 'hearts' || suit === 'diamonds';
-}
 
 /**
  * Converts a numeric rank to its display label.
@@ -52,6 +45,16 @@ export function rankLabel(rank: Rank): string {
   if (rank === 12) return 'Q';
   if (rank === 13) return 'K';
   return String(rank);
+}
+/* eslint-enable no-magic-numbers */
+
+/**
+ * Returns `true` when `suit` is a red suit (hearts or diamonds).
+ *
+ * @param suit - The suit to test.
+ */
+export function isRedSuit(suit: Suit): boolean {
+  return suit === 'hearts' || suit === 'diamonds';
 }
 
 /**

@@ -1,3 +1,5 @@
+/* eslint-disable no-magic-numbers */
+
 import { describe, expect, it } from 'vitest';
 import { Card } from './Card';
 import {
@@ -87,18 +89,26 @@ describe('canPlaceOnTableau', () => {
       drawFromStock(state, 3);
       const stock = [...state.stock];
 
-      expect(state.waste.slice(-state.wasteVisibleCount)).toEqual(cards.slice(3, 6));
+      expect(state.waste.slice(-state.wasteVisibleCount)).toEqual(
+        cards.slice(3, 6)
+      );
       expect(moveWasteToFoundation(state)).toBe(false);
       expect(state.wasteVisibleCount).toBe(3);
       expect(moveWasteToTableau(state, 0)).toBe(true);
-      expect(state.waste.slice(-state.wasteVisibleCount)).toEqual(cards.slice(3, 5));
+      expect(state.waste.slice(-state.wasteVisibleCount)).toEqual(
+        cards.slice(3, 5)
+      );
       expect(moveWasteToTableau(state, 1)).toBe(true);
-      expect(state.waste.slice(-state.wasteVisibleCount)).toEqual(cards.slice(3, 4));
+      expect(state.waste.slice(-state.wasteVisibleCount)).toEqual(
+        cards.slice(3, 4)
+      );
       expect(moveWasteToTableau(state, 2)).toBe(false);
       expect(state.wasteVisibleCount).toBe(1);
       state.tableau[2] = [new Card('clubs', 6, true)];
       expect(moveWasteToTableau(state, 2)).toBe(true);
-      expect(state.waste.slice(-state.wasteVisibleCount)).toEqual(cards.slice(2, 3));
+      expect(state.waste.slice(-state.wasteVisibleCount)).toEqual(
+        cards.slice(2, 3)
+      );
       expect(state.stock).toEqual(stock);
     });
 

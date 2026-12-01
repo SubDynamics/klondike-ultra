@@ -1,10 +1,16 @@
+/* eslint-disable no-magic-numbers */
+
 import { describe, expect, it } from 'vitest';
 import { easingValue, type EasingName } from './easing';
 
 describe('easingValue', () => {
   const names: EasingName[] = [
-    'quadraticIn', 'quadraticOut', 'quadraticInOut',
-    'sineIn', 'sineOut', 'sineInOut'
+    'quadraticIn',
+    'quadraticOut',
+    'quadraticInOut',
+    'sineIn',
+    'sineOut',
+    'sineInOut'
   ];
 
   it.each(names)('%s starts at zero and ends at one', (name) => {

@@ -15,6 +15,9 @@ import { Container, Graphics, Sprite, Text, TextStyle } from 'pixi.js';
 import { Card } from '../Card';
 import type { ColorTheme } from '../types/themeTypes';
 
+const DOUBLE = 2;
+const HALF = 0.5;
+
 // ─── Card dimensions bundle ───────────────────────────────────────────────────
 
 /**
@@ -69,13 +72,15 @@ export function makeCardBack(theme: ColorTheme, dims: CardDims): Container {
     .fill({ color: theme.cardFaceDownColor })
     .stroke({ color: theme.cardBorderColor, width: 1 });
   // Inner border inset by half the corner radius for a balanced decorative look.
-  const inset = Math.round(r / 2);
+  const inset = Math.round(r * HALF);
+  const MIN_CORNER_RADIUS = 2;
+  const CORNER_RADIUS_SUBTRACT = 2;
   g.roundRect(
     inset,
     inset,
-    w - inset * 2,
-    h - inset * 2,
-    Math.max(r - 2, 2)
+    w - inset * DOUBLE,
+    h - inset * DOUBLE,
+    Math.max(r - CORNER_RADIUS_SUBTRACT, MIN_CORNER_RADIUS)
   ).stroke({
     color: theme.cardInteriorStrokeColor,
     width: 1
@@ -99,6 +104,8 @@ export function makeCardFace(
   theme: ColorTheme,
   dims: CardDims
 ): Container {
+  const QUARTER = 0.25;
+  const THREE_QUARTERS = 0.75;
   const { w, h, r } = dims;
   const c = new Container();
   const textColor = card.isRed
@@ -112,7 +119,7 @@ export function makeCardFace(
 
   const label = card.label;
   const iconAsset = getSuitIconAsset(card.suit);
-  const fontSize = Math.round(w * 0.25);
+  const fontSize = Math.round(w * QUARTER);
   const iconSize = Math.round(w * 0.175);
   const padding = Math.round(w * 0.075);
 
@@ -131,16 +138,16 @@ export function makeCardFace(
   const topIcon = Sprite.from(iconAsset);
   topIcon.width = iconSize;
   topIcon.height = iconSize;
-  topIcon.anchor.set(0.5, 0.5);
-  topIcon.x = topText.x + topText.width + iconSize * 0.75;
+  topIcon.anchor.set(HALF, HALF);
+  topIcon.x = topText.x + topText.width + iconSize * THREE_QUARTERS;
   topIcon.y = Math.round(h * 0.107);
 
   // Centre suit icon
   const centerIcon = Sprite.from(iconAsset);
-  centerIcon.width = Math.round(w * 0.75);
-  centerIcon.height = Math.round(w * 0.75);
-  centerIcon.anchor.set(0.5, 0.5);
-  centerIcon.x = w / 2;
+  centerIcon.width = Math.round(w * THREE_QUARTERS);
+  centerIcon.height = Math.round(w * THREE_QUARTERS);
+  centerIcon.anchor.set(HALF, HALF);
+  centerIcon.x = w * HALF;
   centerIcon.y = h * 0.6;
 
   c.addChild(topText, topIcon, centerIcon);
@@ -176,9 +183,9 @@ export function makeEmptySlot(
       fill: theme.emptySlotTextColor
     });
     const t = new Text({ text: label, style });
-    t.anchor.set(0.5, 0.5);
-    t.x = w / 2;
-    t.y = h / 2;
+    t.anchor.set(HALF, HALF);
+    t.x = w * HALF;
+    t.y = h * HALF;
     c.addChild(t);
   }
   return c;
