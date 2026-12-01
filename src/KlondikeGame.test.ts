@@ -44,6 +44,7 @@ describe('click to foundation', () => {
       dragLayer: Container;
       foundationViews: Container[];
       tableauViews: Container[][];
+      timerHUD: { timer: { formatted: string; stopped: boolean } };
       renderAll: () => void;
       checkWin: () => void;
       startDragWaste: (event: unknown, view: Container) => void;
@@ -107,6 +108,33 @@ describe('click to foundation', () => {
     animate({ deltaMS: 125 });
     expect(ticker.remove).toHaveBeenCalledWith(animate);
     expect(game.checkWin).toHaveBeenCalledOnce();
+  });
+
+  it('freezes the winning time before the foundation animation completes', () => {
+    let now = 10000;
+    const clock = vi.spyOn(Date, 'now').mockImplementation(() => now);
+    try {
+      const { game, ticker, event } = setup();
+      game.state.foundations = SUITS.map((suit) =>
+        ([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13] as const).map(
+          (rank) => new Card(suit, rank, true)
+        )
+      );
+      game.state.foundations[0].pop();
+      game.state.waste = [new Card('spades', 13, true)];
+      const view = new Container();
+      game.mainLayer.addChild(view);
+      now += 59000;
+      game.startDragWaste(event(5, 5, 'pointerdown'), view);
+      game.onDragEnd(event(5, 5));
+      expect(game.timerHUD.timer.stopped).toBe(true);
+      now += 2000;
+      expect(game.timerHUD.timer.formatted).toBe('00:59');
+      ticker.add.mock.calls[0][0]({ deltaMS: 250 });
+      expect(game.checkWin).toHaveBeenCalledOnce();
+    } finally {
+      clock.mockRestore();
+    }
   });
 
   it('moves only a face-up bottom tableau card and reveals the card beneath', () => {
