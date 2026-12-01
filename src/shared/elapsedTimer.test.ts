@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/explicit-function-return-type, no-magic-numbers */
+/* eslint-disable no-magic-numbers */
 import { describe, expect, it } from 'vitest';
 import { ElapsedTimer, formatElapsedTime } from './elapsedTimer';
 

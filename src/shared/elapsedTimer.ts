@@ -1,6 +1,11 @@
 const MILLISECONDS_PER_SECOND = 1000;
 const SECONDS_PER_MINUTE = 60;
 
+function twoDigitLeadingZeros(value: number): string {
+  const LEADING_ZEROS = 2;
+  return String(value).padStart(LEADING_ZEROS, '0');
+}
+
 /**
  * Formats elapsed milliseconds as minutes and seconds, without wrapping hours.
  *
@@ -8,9 +13,11 @@ const SECONDS_PER_MINUTE = 60;
  * @returns The elapsed time in MM:SS format.
  */
 export function formatElapsedTime(milliseconds: number): string {
-  const seconds = Math.floor(Math.max(0, milliseconds) / MILLISECONDS_PER_SECOND);
+  const seconds = Math.floor(
+    Math.max(0, milliseconds) / MILLISECONDS_PER_SECOND
+  );
   const minutes = Math.floor(seconds / SECONDS_PER_MINUTE);
-  return `${String(minutes).padStart(2, '0')}:${String(seconds % SECONDS_PER_MINUTE).padStart(2, '0')}`;
+  return `${twoDigitLeadingZeros(minutes)}:${twoDigitLeadingZeros(seconds % SECONDS_PER_MINUTE)}`;
 }
 
 /** Tracks elapsed real time independently of rendering and game rules. */
