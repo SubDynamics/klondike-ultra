@@ -2,6 +2,8 @@
   "name": "klondike-ultra",
   "private": true,
   "version": "0.0.1",
+  "license": "AGPL-3.0",
+  "author": "Alex Wilson",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -11,7 +13,6 @@
     "test": "vitest run"
   },
   "devDependencies": {
-    "esbuild": "^0.27.3",
     "eslint": "^10.0.2",
     "eslint-config-prettier": "^10.1.8",
     "prettier": "^3.8.1",
